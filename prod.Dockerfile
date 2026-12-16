@@ -17,6 +17,10 @@ RUN \
   else echo "Lockfile not found." && exit 1; \
   fi
 
+# Vite inlines VITE_* vars at build time; Easypanel passes env vars as build args
+ARG VITE_API_BASE_URL
+ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}
+
 # Build vue.js based on the preferred package manager
 RUN \
   if [ -f yarn.lock ]; then yarn build; \

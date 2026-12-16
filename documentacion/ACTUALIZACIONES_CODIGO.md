@@ -316,3 +316,33 @@ Valorar alinear el DTO a 255 o ampliar las columnas a 500.
 
 - Probar en el navegador con un usuario ROOT: cargar, guardar iniciales,
   actualizar y vaciar campos nullable para confirmar el borrado (null).
+
+---
+
+## 2026-12-16 — Fix login 405 en VPS (Easypanel)
+
+### Contexto
+
+En local el login funciona; en el VPS (Easypanel) el POST a
+`/api/v1/auth/login` devuelve 405. Causa raíz: `.env` está en
+`.gitignore`, por lo que no llega al contexto de build de Docker, y Vite
+incrusta `VITE_*` en tiempo de build. Sin `VITE_API_BASE_URL`, el bundle
+usa el fallback relativo `/api/v1` (`src/utils/api.ts`), la petición va
+al propio dominio del frontend y el nginx de estáticos responde 405 al POST.
+
+### Cambios
+
+- `Frontend/prod.Dockerfile`: añadidos `ARG VITE_API_BASE_URL` y
+  `ENV VITE_API_BASE_URL=${VITE_API_BASE_URL}` antes de `npm run build`.
+  Easypanel pasa las variables de entorno del servicio como build args,
+  así el valor queda incrustado en el bundle.
+
+### Pendiente de despliegue (usuario)
+
+1. Commit + push del cambio en `prod.Dockerfile`.
+2. En Easypanel, servicio del frontend: añadir variable de entorno
+   `VITE_API_BASE_URL=https://api.iot.gammaautomations.es/api/v1`
+   (o la URL pública real del backend).
+3. **Rebuild** (no basta restart: el valor se incrusta en build).
+4. Verificar en DevTools que el POST de login va a la URL del backend
+   y devuelve 200/401, no 405.
