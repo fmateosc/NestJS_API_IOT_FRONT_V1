@@ -1,5 +1,17 @@
 <script setup lang="ts">
+import { useAuthStore } from '@/stores/auth.store'
 import avatar1 from '@images/avatars/avatar-1.png'
+
+const authStore = useAuthStore()
+const router = useRouter()
+
+const displayName = computed(() => authStore.user?.userFullName || authStore.user?.username || 'Usuario')
+const displayRole = computed(() => authStore.user?.userAccess || 'ADMIN')
+
+const handleLogout = async () => {
+  authStore.logout()
+  await router.push('/login')
+}
 </script>
 
 <template>
@@ -48,9 +60,9 @@ import avatar1 from '@images/avatars/avatar-1.png'
             </template>
 
             <VListItemTitle class="font-weight-semibold">
-              John Doe
+              {{ displayName }}
             </VListItemTitle>
-            <VListItemSubtitle>Admin</VListItemSubtitle>
+            <VListItemSubtitle>{{ displayRole }}</VListItemSubtitle>
           </VListItem>
 
           <VDivider class="my-2" />
@@ -68,8 +80,11 @@ import avatar1 from '@images/avatars/avatar-1.png'
             <VListItemTitle>Profile</VListItemTitle>
           </VListItem>
 
-          <!-- 👉 Settings -->
-          <VListItem link>
+          <!-- 👉 Settings (ROOT only) -->
+          <VListItem
+            v-if="authStore.isRoot"
+            to="/settings"
+          >
             <template #prepend>
               <VIcon
                 class="me-2"
@@ -78,7 +93,7 @@ import avatar1 from '@images/avatars/avatar-1.png'
               />
             </template>
 
-            <VListItemTitle>Settings</VListItemTitle>
+            <VListItemTitle>Configuración</VListItemTitle>
           </VListItem>
 
           <!-- 👉 Pricing -->
@@ -111,7 +126,7 @@ import avatar1 from '@images/avatars/avatar-1.png'
           <VDivider class="my-2" />
 
           <!-- 👉 Logout -->
-          <VListItem to="/login">
+          <VListItem @click="handleLogout">
             <template #prepend>
               <VIcon
                 class="me-2"
@@ -120,7 +135,7 @@ import avatar1 from '@images/avatars/avatar-1.png'
               />
             </template>
 
-            <VListItemTitle>Logout</VListItemTitle>
+            <VListItemTitle>Cerrar sesión</VListItemTitle>
           </VListItem>
         </VList>
       </VMenu>

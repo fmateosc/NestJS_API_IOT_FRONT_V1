@@ -1,12 +1,33 @@
-export default [
-  {
-    title: 'Home',
-    to: { name: 'root' },
-    icon: { icon: 'tabler-smart-home' },
-  },
-  {
-    title: 'Second page',
-    to: { name: 'second-page' },
-    icon: { icon: 'tabler-file' },
-  },
-]
+import type { VerticalNavItems } from '@layouts/types'
+
+export function getVerticalNavItems(isRoot: boolean): VerticalNavItems {
+  const items: VerticalNavItems = [
+    {
+      title: 'Inicio',
+      to: { name: 'root' },
+      icon: { icon: 'tabler-smart-home' },
+    },
+    {
+      title: 'Mi Perfil',
+      to: { name: 'profile' },
+      icon: { icon: 'tabler-user-circle' },
+    },
+  ]
+
+  if (isRoot) {
+    items.push({
+      title: 'Configuración',
+      to: { name: 'settings' },
+      icon: { icon: 'tabler-settings' },
+    })
+    items.push({
+      title: 'Ajustes Generales',
+      to: { name: 'general-settings' },
+      icon: { icon: 'tabler-settings-cog' },
+    })
+  }
+
+  return items
+}
+
+export default getVerticalNavItems(false)

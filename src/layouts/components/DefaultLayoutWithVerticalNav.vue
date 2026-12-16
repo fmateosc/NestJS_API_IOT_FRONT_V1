@@ -1,5 +1,6 @@
 <script lang="ts" setup>
-import navItems from '@/navigation/vertical'
+import { getVerticalNavItems } from '@/navigation/vertical'
+import { useAuthStore } from '@/stores/auth.store'
 import { themeConfig } from '@themeConfig'
 
 // Components
@@ -10,6 +11,9 @@ import NavBarI18n from '@core/components/I18n.vue'
 
 // @layouts plugin
 import { VerticalNavLayout } from '@layouts'
+
+const authStore = useAuthStore()
+const navItems = computed(() => getVerticalNavItems(authStore.isRoot))
 </script>
 
 <template>

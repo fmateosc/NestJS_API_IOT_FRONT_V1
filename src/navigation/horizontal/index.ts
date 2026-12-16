@@ -1,12 +1,23 @@
-export default [
-  {
-    title: 'Home',
-    to: { name: 'root' },
-    icon: { icon: 'tabler-smart-home' },
-  },
-  {
-    title: 'Second page',
-    to: { name: 'second-page' },
-    icon: { icon: 'tabler-file' },
-  },
-]
+import type { HorizontalNavItems } from '@layouts/types'
+
+export function getHorizontalNavItems(isRoot: boolean): HorizontalNavItems {
+  const items: HorizontalNavItems = [
+    {
+      title: 'Inicio',
+      to: { name: 'root' },
+      icon: { icon: 'tabler-smart-home' },
+    },
+  ]
+
+  if (isRoot) {
+    items.push({
+      title: 'Configuración',
+      to: { name: 'settings' },
+      icon: { icon: 'tabler-settings' },
+    })
+  }
+
+  return items
+}
+
+export default getHorizontalNavItems(false)
