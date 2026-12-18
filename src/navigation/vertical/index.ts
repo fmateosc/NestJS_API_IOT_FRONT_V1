@@ -21,6 +21,11 @@ export function getVerticalNavItems(isRoot: boolean): VerticalNavItems {
       icon: { icon: 'tabler-settings' },
     })
     items.push({
+      title: 'Clientes EMQX',
+      to: { name: 'emqx-clients' },
+      icon: { icon: 'tabler-antenna-bars-5' },
+    })
+    items.push({
       title: 'Ajustes Generales',
       to: { name: 'general-settings' },
       icon: { icon: 'tabler-settings-cog' },

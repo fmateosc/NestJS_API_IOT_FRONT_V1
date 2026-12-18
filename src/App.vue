@@ -4,6 +4,8 @@ import ScrollToTop from '@core/components/ScrollToTop.vue'
 import initCore from '@core/initCore'
 import { initConfigStore, useConfigStore } from '@core/stores/config'
 import { hexToRgb } from '@core/utils/colorConverter'
+import { connectMqtt, disconnectMqtt } from '@/services/mqtt.service'
+import { useAuthStore } from '@/stores/auth.store'
 
 const { global } = useTheme()
 
@@ -12,6 +14,21 @@ initCore()
 initConfigStore()
 
 const configStore = useConfigStore()
+
+const authStore = useAuthStore()
+
+// ℹ️ Conexión MQTT al broker EMQX: se establece cuando hay sesión válida
+// y se cierra al cerrar sesión (mqtt.js gestiona la reconexión automática).
+watch(
+  () => authStore.isAuthenticated,
+  isAuthenticated => {
+    if (isAuthenticated)
+      connectMqtt()
+    else
+      disconnectMqtt()
+  },
+  { immediate: true },
+)
 </script>
 
 <template>
