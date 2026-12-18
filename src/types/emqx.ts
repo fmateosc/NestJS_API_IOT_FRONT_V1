@@ -77,3 +77,64 @@ export interface GetEmqxBrokerMetricsResponse {
   stats: Record<string, number>
   metrics: Record<string, number>
 }
+
+export interface EmqxTopicItem {
+  topic: string
+  node?: string
+  [key: string]: unknown
+}
+
+export interface GetEmqxTopicsResponse {
+  status: boolean
+  message: string
+  topics: EmqxTopicItem[]
+}
+
+export interface EmqxBridgeItem {
+  id?: string
+  name: string
+  type: string
+  enable: boolean
+  status?: string
+  local_topic?: string
+  url?: string
+  [key: string]: unknown
+}
+
+export interface GetEmqxBridgesResponse {
+  status: boolean
+  message: string
+  bridges: EmqxBridgeItem[]
+}
+
+export interface EmqxClientSubscription {
+  topic: string
+  qos: number
+  nl?: number
+  rap?: number
+  rh?: number
+  [key: string]: unknown
+}
+
+export interface GetEmqxClientSubscriptionsResponse {
+  status: boolean
+  message: string
+  subscriptions: EmqxClientSubscription[]
+}
+
+export type EmqxBanAs = 'clientid' | 'username' | 'peerhost'
+
+export interface EmqxBannedItem {
+  as: EmqxBanAs
+  who: string
+  by?: string
+  reason?: string
+  at?: number | string
+  until?: number | string
+}
+
+export interface GetEmqxBannedResponse {
+  status: boolean
+  message: string
+  banned: EmqxBannedItem[]
+}

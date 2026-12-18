@@ -2,7 +2,11 @@
 import { useTheme } from 'vuetify'
 import { extractApiErrorMessage } from '@/services/api'
 import { emqxService } from '@/services/emqx.service'
-import type { GetEmqxBrokerMetricsResponse } from '@/types/emqx'
+import type {
+  EmqxBridgeItem,
+  EmqxTopicItem,
+  GetEmqxBrokerMetricsResponse,
+} from '@/types/emqx'
 
 definePage({
   meta: {
@@ -16,6 +20,9 @@ const vuetifyTheme = useTheme()
 //  Estado y auto-refresh
 // ──────────────────────────────────────────────
 const data = ref<GetEmqxBrokerMetricsResponse | null>(null)
+const bridges = ref<EmqxBridgeItem[]>([])
+const topics = ref<EmqxTopicItem[]>([])
+const topicSearch = ref('')
 const isLoading = ref(true)
 const errorMessage = ref('')
 const lastUpdatedAt = ref<Date | null>(null)
@@ -44,9 +51,15 @@ async function fetchMetrics(showSpinner = true) {
   errorMessage.value = ''
 
   try {
-    const response = await emqxService.getMetrics()
+    const [response, bridgesRes, topicsRes] = await Promise.all([
+      emqxService.getMetrics(),
+      emqxService.getBridges().catch(() => ({ bridges: [] as EmqxBridgeItem[] })),
+      emqxService.getTopics().catch(() => ({ topics: [] as EmqxTopicItem[] })),
+    ])
 
     data.value = response
+    bridges.value = bridgesRes.bridges ?? []
+    topics.value = topicsRes.topics ?? []
     lastUpdatedAt.value = new Date()
 
     const nowLabel = lastUpdatedAt.value.toLocaleTimeString('es-ES', {
@@ -570,5 +583,107 @@ const trafficCounters = computed(() => [
         </VRow>
       </VCardText>
     </VCard>
+
+    <!-- Data Bridges / Webhooks y Tópicos activos -->
+    <VRow>
+      <VCol
+        cols="12"
+        md="6"
+      >
+        <VCard class="h-100">
+          <VCardItem>
+            <template #prepend>
+              <VIcon
+                icon="tabler-webhook"
+                size="26"
+                color="primary"
+              />
+            </template>
+            <VCardTitle>Data Bridges / Webhooks</VCardTitle>
+            <VCardSubtitle>Estado del envío de telemetría hacia tu API</VCardSubtitle>
+          </VCardItem>
+          <VDivider />
+          <VDataTable
+            :headers="[
+              { title: 'Nombre', key: 'name' },
+              { title: 'Tópico local', key: 'local_topic' },
+              { title: 'Estado', key: 'status' },
+              { title: 'Activo', key: 'enable' },
+            ]"
+            :items="bridges"
+            :loading="isLoading"
+            items-per-page-text="Filas"
+            no-data-text="No hay Data Bridges configurados."
+            density="compact"
+            hover
+          >
+            <template #item.status="{ item }">
+              <VChip
+                size="x-small"
+                variant="tonal"
+                :color="item.status === 'connected' ? 'success' : 'error'"
+              >
+                {{ item.status ?? 'desconocido' }}
+              </VChip>
+            </template>
+            <template #item.enable="{ item }">
+              <VChip
+                size="x-small"
+                variant="tonal"
+                :color="item.enable ? 'primary' : 'secondary'"
+              >
+                {{ item.enable ? 'Sí' : 'No' }}
+              </VChip>
+            </template>
+          </VDataTable>
+        </VCard>
+      </VCol>
+
+      <VCol
+        cols="12"
+        md="6"
+      >
+        <VCard class="h-100">
+          <VCardItem>
+            <template #prepend>
+              <VIcon
+                icon="tabler-list-tree"
+                size="26"
+                color="info"
+              />
+            </template>
+            <VCardTitle>Tópicos activos</VCardTitle>
+            <VCardSubtitle>{{ topics.length }} tópico{{ topics.length === 1 ? '' : 's' }} con suscriptores</VCardSubtitle>
+            <template #append>
+              <div style="max-inline-size: 200px; inline-size: 100%;">
+                <VTextField
+                  v-model="topicSearch"
+                  density="compact"
+                  variant="outlined"
+                  placeholder="Filtrar tópico…"
+                  prepend-inner-icon="tabler-search"
+                  clearable
+                  hide-details
+                />
+              </div>
+            </template>
+          </VCardItem>
+          <VDivider />
+          <VDataTable
+            :headers="[
+              { title: 'Tópico', key: 'topic' },
+              { title: 'Nodo', key: 'node' },
+            ]"
+            :items="topics"
+            :search="topicSearch"
+            :loading="isLoading"
+            items-per-page-text="Filas"
+            no-data-text="No hay tópicos activos."
+            density="compact"
+            hover
+          />
+        </VCard>
+      </VCol>
+    </VRow>
   </div>
 </template>
