@@ -20,6 +20,7 @@ declare module 'vue-router/auto-routes' {
   export interface RouteNamedMap {
     'root': RouteRecordInfo<'root', '/', Record<never, never>, Record<never, never>>,
     '$error': RouteRecordInfo<'$error', '/:error(.*)', { error: ParamValue<true> }, { error: ParamValue<false> }>,
+    'devices': RouteRecordInfo<'devices', '/devices', Record<never, never>, Record<never, never>>,
     'emqx-clients': RouteRecordInfo<'emqx-clients', '/emqx-clients', Record<never, never>, Record<never, never>>,
     'emqx-metrics': RouteRecordInfo<'emqx-metrics', '/emqx-metrics', Record<never, never>, Record<never, never>>,
     'forgot-password': RouteRecordInfo<'forgot-password', '/forgot-password', Record<never, never>, Record<never, never>>,

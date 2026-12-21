@@ -8,6 +8,11 @@ export function getVerticalNavItems(isRoot: boolean): VerticalNavItems {
       icon: { icon: 'tabler-smart-home' },
     },
     {
+      title: 'Dispositivos',
+      to: { name: 'devices' },
+      icon: { icon: 'tabler-cpu' },
+    },
+    {
       title: 'Mi Perfil',
       to: { name: 'profile' },
       icon: { icon: 'tabler-user-circle' },
