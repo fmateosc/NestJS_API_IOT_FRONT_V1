@@ -21,6 +21,11 @@ export function getVerticalNavItems(isRoot: boolean): VerticalNavItems {
 
   if (isRoot) {
     items.push({
+      title: 'Usuarios',
+      to: { name: 'users' },
+      icon: { icon: 'tabler-users' },
+    })
+    items.push({
       title: 'Configuración',
       to: { name: 'settings' },
       icon: { icon: 'tabler-settings' },
