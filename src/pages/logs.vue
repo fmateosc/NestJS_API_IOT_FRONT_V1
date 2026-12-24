@@ -33,7 +33,7 @@ const levelOptions: { title: string; value: LogLevel }[] = [
   { title: 'Fatal', value: 'fatal' },
 ]
 
-const sourceOptions = ['auth', 'users', 'devices', 'mqtt', 'emqx', 'tasks']
+const sourceOptions = ['auth', 'users', 'devices', 'mqtt', 'emqx', 'tasks', 'settings', 'logs', 'system']
 
 const headers = [
   { title: 'Fecha', key: 'createdAt', sortable: false },
