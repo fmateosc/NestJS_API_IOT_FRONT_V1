@@ -45,6 +45,11 @@ export function getVerticalNavItems(isRoot: boolean): VerticalNavItems {
       to: { name: 'general-settings' },
       icon: { icon: 'tabler-settings-cog' },
     })
+    items.push({
+      title: 'Logs',
+      to: { name: 'logs' },
+      icon: { icon: 'tabler-file-text' },
+    })
   }
 
   return items

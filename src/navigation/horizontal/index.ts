@@ -15,6 +15,11 @@ export function getHorizontalNavItems(isRoot: boolean): HorizontalNavItems {
       to: { name: 'settings' },
       icon: { icon: 'tabler-settings' },
     })
+    items.push({
+      title: 'Logs',
+      to: { name: 'logs' },
+      icon: { icon: 'tabler-file-text' },
+    })
   }
 
   return items
