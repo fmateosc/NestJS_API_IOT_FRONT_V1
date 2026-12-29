@@ -10,9 +10,8 @@ export interface DeviceLocation {
 export interface DeviceOwnerSummary {
   id: string
   username: string
-  email?: string
-  firstName?: string
-  lastName?: string
+  userEmail?: string
+  userFullName?: string | null
 }
 
 export interface DeviceItem {

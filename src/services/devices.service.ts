@@ -17,6 +17,7 @@ export interface DevicesQueryParams {
   offset?: number
   type?: DeviceType | ''
   search?: string
+  userId?: string
 }
 
 export const devicesService = {
@@ -30,6 +31,8 @@ export const devicesService = {
       query.type = params.type
     if (params.search?.trim())
       query.search = params.search.trim()
+    if (params.userId)
+      query.userId = params.userId
 
     return await $api<DevicesListResponse>('/devices/all', { query })
   },

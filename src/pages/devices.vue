@@ -1,12 +1,18 @@
 <script setup lang="ts">
 import { extractApiErrorMessage } from '@/services/api'
 import { devicesService } from '@/services/devices.service'
+import { usersService } from '@/services/users.service'
+import { useAuthStore } from '@/stores/auth.store'
 import type {
   DeviceItem,
   DevicePushTarget,
   DeviceSettingsRecord,
   DeviceType,
 } from '@/types/devices'
+import type { UserItem } from '@/types/users'
+
+const authStore = useAuthStore()
+const isRoot = computed(() => authStore.isRoot)
 
 // ──────────────────────────────────────────────
 //  Estado de listado
@@ -17,20 +23,49 @@ const errorMessage = ref('')
 const successMessage = ref('')
 const search = ref('')
 const typeFilter = ref<DeviceType | ''>('')
+const userFilter = ref<string | null>('')
+const users = ref<UserItem[]>([])
+const usersLoading = ref(false)
 
-const headers = [
+const userFilterItems = computed(() => [
+  { title: 'Todos los usuarios', value: '' },
+  ...users.value.map(u => ({
+    title: u.userFullName ? `${u.username} (${u.userFullName})` : u.username,
+    value: u.id,
+  })),
+])
+
+const headers = computed(() => [
   { title: 'Dispositivo', key: 'deviceName', sortable: true },
   { title: 'Serial', key: 'deviceSerial', sortable: true },
+  ...(isRoot.value ? [{ title: 'Propietario', key: 'createUserId', sortable: false }] : []),
   { title: 'Tipo', key: 'deviceType', sortable: true },
   { title: 'Estado', key: 'deviceOnline', sortable: true },
   { title: 'Bridge EMQX', key: 'bridgeRuleEnabled', sortable: false },
   { title: 'Última conexión', key: 'deviceLastseen', sortable: true },
   { title: 'Acciones', key: 'actions', sortable: false, align: 'end' as const },
-]
+])
 
 const totalCount = computed(() => devices.value.length)
 const onlineCount = computed(() => devices.value.filter(d => d.deviceOnline).length)
 const offlineCount = computed(() => devices.value.filter(d => !d.deviceOnline).length)
+
+async function fetchUsersForFilter() {
+  if (!isRoot.value)
+    return
+  usersLoading.value = true
+  try {
+    const res = await usersService.getAll()
+
+    users.value = res.users ?? []
+  }
+  catch {
+    users.value = []
+  }
+  finally {
+    usersLoading.value = false
+  }
+}
 
 async function fetchDevices() {
   isLoading.value = true
@@ -39,6 +74,7 @@ async function fetchDevices() {
     const res = await devicesService.getAll({
       type: typeFilter.value,
       search: search.value,
+      userId: isRoot.value && userFilter.value ? userFilter.value : undefined,
     })
 
     devices.value = res.devices ?? []
@@ -51,9 +87,12 @@ async function fetchDevices() {
   }
 }
 
-onMounted(fetchDevices)
+onMounted(() => {
+  fetchUsersForFilter()
+  fetchDevices()
+})
 
-watch(typeFilter, () => {
+watch([typeFilter, userFilter], () => {
   fetchDevices()
 })
 
@@ -72,6 +111,8 @@ const form = reactive({
 })
 
 function openCreate() {
+  if (isRoot.value)
+    return
   editingId.value = null
   form.deviceName = ''
   form.deviceSerial = ''
@@ -92,6 +133,8 @@ function openEdit(device: DeviceItem) {
 }
 
 async function saveDevice() {
+  if (!editingId.value && isRoot.value)
+    return
   if (!form.deviceName.trim() || !form.deviceSerial.trim())
     return
   formSaving.value = true
@@ -479,7 +522,9 @@ function formatDate(iso?: string | null): string {
         </template>
 
         <VCardTitle>Dispositivos IoT</VCardTitle>
-        <VCardSubtitle>Gestión de equipos ESP32 / Arduino y sincronización Cloud</VCardSubtitle>
+        <VCardSubtitle>
+          {{ isRoot ? 'Vista global de todos los dispositivos registrados en la plataforma' : 'Gestión de tus equipos ESP32 / Arduino y sincronización Cloud' }}
+        </VCardSubtitle>
 
         <template #append>
           <div class="d-flex align-center gap-3">
@@ -493,6 +538,7 @@ function formatDate(iso?: string | null): string {
               Actualizar
             </VBtn>
             <VBtn
+              v-if="!isRoot"
               color="primary"
               size="small"
               prepend-icon="tabler-plus"
@@ -529,19 +575,38 @@ function formatDate(iso?: string | null): string {
       </VCardText>
 
       <VCardText class="d-flex flex-wrap justify-space-between gap-4 pb-0">
-        <div style="min-inline-size: 180px;">
-          <VSelect
-            v-model="typeFilter"
-            density="compact"
-            variant="outlined"
-            hide-details
-            label="Tipo"
-            :items="[
-              { title: 'Todos', value: '' },
-              { title: 'ESP32', value: 'ESP32' },
-              { title: 'ARDUINO', value: 'ARDUINO' },
-            ]"
-          />
+        <div class="d-flex flex-wrap gap-4">
+          <div style="min-inline-size: 180px;">
+            <VSelect
+              v-model="typeFilter"
+              density="compact"
+              variant="outlined"
+              hide-details
+              label="Tipo"
+              :items="[
+                { title: 'Todos', value: '' },
+                { title: 'ESP32', value: 'ESP32' },
+                { title: 'ARDUINO', value: 'ARDUINO' },
+              ]"
+            />
+          </div>
+          <div
+            v-if="isRoot"
+            style="min-inline-size: 240px;"
+          >
+            <VAutocomplete
+              v-model="userFilter"
+              density="compact"
+              variant="outlined"
+              hide-details
+              clearable
+              label="Usuario"
+              placeholder="Todos los usuarios"
+              :items="userFilterItems"
+              :loading="usersLoading"
+              @click:clear="userFilter = ''"
+            />
+          </div>
         </div>
         <div style="max-inline-size: 300px; inline-size: 100%;">
           <VTextField
@@ -563,7 +628,7 @@ function formatDate(iso?: string | null): string {
         :search="search"
         :loading="isLoading"
         items-per-page-text="Filas por página"
-        :no-data-text="isLoading ? 'Cargando…' : 'No hay dispositivos registrados.'"
+        :no-data-text="isLoading ? 'Cargando…' : (isRoot ? 'No hay dispositivos registrados en la plataforma.' : 'No tienes dispositivos registrados.')"
         hover
       >
         <template #item.deviceName="{ item }">
@@ -582,6 +647,23 @@ function formatDate(iso?: string | null): string {
 
         <template #item.deviceSerial="{ item }">
           <code>{{ item.deviceSerial }}</code>
+        </template>
+
+        <template
+          v-if="isRoot"
+          #item.createUserId="{ item }"
+        >
+          <div>
+            <div class="font-weight-medium text-high-emphasis">
+              {{ item.createUserId?.username || '—' }}
+            </div>
+            <div
+              v-if="item.createUserId?.userFullName || item.createUserId?.userEmail"
+              class="text-caption text-disabled"
+            >
+              {{ item.createUserId?.userFullName || item.createUserId?.userEmail }}
+            </div>
+          </div>
         </template>
 
         <template #item.deviceType="{ item }">

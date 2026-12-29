@@ -7,6 +7,11 @@ export function getHorizontalNavItems(isRoot: boolean): HorizontalNavItems {
       to: { name: 'root' },
       icon: { icon: 'tabler-smart-home' },
     },
+    {
+      title: 'Dispositivos',
+      to: { name: 'devices' },
+      icon: { icon: 'tabler-cpu' },
+    },
   ]
 
   if (isRoot) {
