@@ -13,6 +13,20 @@ export function getVerticalNavItems(isRoot: boolean): VerticalNavItems {
       icon: { icon: 'tabler-cpu' },
     },
     {
+      title: 'Tareas',
+      icon: { icon: 'tabler-calendar-time' },
+      children: [
+        {
+          title: 'Registrar Tarea',
+          to: { name: 'tasks' },
+        },
+        {
+          title: 'Calendario',
+          to: { name: 'tasks-calendar' },
+        },
+      ],
+    },
+    {
       title: 'Mi Perfil',
       to: { name: 'profile' },
       icon: { icon: 'tabler-user-circle' },

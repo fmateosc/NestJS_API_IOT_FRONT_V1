@@ -123,6 +123,8 @@ function openCreate() {
 }
 
 function openEdit(device: DeviceItem) {
+  if (isRoot.value)
+    return
   editingId.value = device.id
   form.deviceName = device.deviceName
   form.deviceSerial = device.deviceSerial
@@ -133,7 +135,7 @@ function openEdit(device: DeviceItem) {
 }
 
 async function saveDevice() {
-  if (!editingId.value && isRoot.value)
+  if (isRoot.value)
     return
   if (!form.deviceName.trim() || !form.deviceSerial.trim())
     return
@@ -206,6 +208,43 @@ async function confirmDelete() {
 }
 
 // ──────────────────────────────────────────────
+//  Banear / Desbanear Dispositivo (ROOT)
+// ──────────────────────────────────────────────
+const banDialog = ref(false)
+const banLoading = ref(false)
+const banTarget = ref<DeviceItem | null>(null)
+
+function openBan(device: DeviceItem) {
+  banTarget.value = device
+  banDialog.value = true
+}
+
+async function confirmBan() {
+  if (!banTarget.value)
+    return
+  banLoading.value = true
+  errorMessage.value = ''
+  successMessage.value = ''
+
+  const nextStatus = !banTarget.value.deviceStatus
+
+  try {
+    await devicesService.update(banTarget.value.id, { deviceStatus: nextStatus })
+    successMessage.value = nextStatus
+      ? `Dispositivo "${banTarget.value.deviceName}" desbaneado.`
+      : `Dispositivo "${banTarget.value.deviceName}" baneado.`
+    banDialog.value = false
+    await fetchDevices()
+  }
+  catch (err) {
+    errorMessage.value = extractApiErrorMessage(err, 'No se pudo actualizar el estado de baneo del dispositivo.')
+  }
+  finally {
+    banLoading.value = false
+  }
+}
+
+// ──────────────────────────────────────────────
 //  Cloud Sync (Device Settings)
 // ──────────────────────────────────────────────
 const syncDialog = ref(false)
@@ -267,6 +306,8 @@ function hydrateFormsFromPlatform(platformData: Record<string, any> | null) {
 }
 
 async function openCloudSync(device: DeviceItem) {
+  if (isRoot.value)
+    return
   syncDevice.value = device
   syncRecord.value = null
   syncFeedback.value = ''
@@ -633,8 +674,18 @@ function formatDate(iso?: string | null): string {
       >
         <template #item.deviceName="{ item }">
           <div>
-            <div class="font-weight-medium text-high-emphasis">
-              {{ item.deviceName }}
+            <div class="d-flex align-center gap-2">
+              <span class="font-weight-medium text-high-emphasis">
+                {{ item.deviceName }}
+              </span>
+              <VChip
+                v-if="!item.deviceStatus"
+                size="x-small"
+                variant="tonal"
+                color="error"
+              >
+                Baneado
+              </VChip>
             </div>
             <div
               v-if="item.deviceDescription"
@@ -702,25 +753,38 @@ function formatDate(iso?: string | null): string {
 
         <template #item.actions="{ item }">
           <div class="d-flex justify-end gap-1">
+            <template v-if="!isRoot">
+              <VBtn
+                icon
+                variant="text"
+                size="small"
+                color="primary"
+                title="Cloud Sync y control remoto"
+                @click="openCloudSync(item)"
+              >
+                <VIcon icon="tabler-cloud-cog" />
+              </VBtn>
+              <VBtn
+                icon
+                variant="text"
+                size="small"
+                color="info"
+                title="Editar"
+                @click="openEdit(item)"
+              >
+                <VIcon icon="tabler-edit" />
+              </VBtn>
+            </template>
             <VBtn
+              v-else
               icon
               variant="text"
               size="small"
-              color="primary"
-              title="Cloud Sync y control remoto"
-              @click="openCloudSync(item)"
+              :color="item.deviceStatus ? 'warning' : 'success'"
+              :title="item.deviceStatus ? 'Banear dispositivo' : 'Desbanear dispositivo'"
+              @click="openBan(item)"
             >
-              <VIcon icon="tabler-cloud-cog" />
-            </VBtn>
-            <VBtn
-              icon
-              variant="text"
-              size="small"
-              color="info"
-              title="Editar"
-              @click="openEdit(item)"
-            >
-              <VIcon icon="tabler-edit" />
+              <VIcon :icon="item.deviceStatus ? 'tabler-ban' : 'tabler-circle-check'" />
             </VBtn>
             <VBtn
               icon
@@ -820,6 +884,43 @@ function formatDate(iso?: string | null): string {
             @click="confirmDelete"
           >
             Eliminar
+          </VBtn>
+        </VCardActions>
+      </VCard>
+    </VDialog>
+
+    <!-- Modal Banear / Desbanear -->
+    <VDialog
+      v-model="banDialog"
+      max-width="460"
+    >
+      <VCard>
+        <VCardTitle>
+          {{ banTarget?.deviceStatus ? 'Banear dispositivo' : 'Desbanear dispositivo' }}
+        </VCardTitle>
+        <VCardText>
+          <template v-if="banTarget?.deviceStatus">
+            ¿Seguro que deseas banear <strong>{{ banTarget?.deviceName }}</strong>
+            (<code>{{ banTarget?.deviceSerial }}</code>)? El dispositivo quedará deshabilitado y bloqueado en EMQX.
+          </template>
+          <template v-else>
+            ¿Seguro que deseas desbanear <strong>{{ banTarget?.deviceName }}</strong>
+            (<code>{{ banTarget?.deviceSerial }}</code>)? El dispositivo volverá a estar habilitado en EMQX.
+          </template>
+        </VCardText>
+        <VCardActions class="justify-end">
+          <VBtn
+            variant="text"
+            @click="banDialog = false"
+          >
+            Cancelar
+          </VBtn>
+          <VBtn
+            :color="banTarget?.deviceStatus ? 'warning' : 'success'"
+            :loading="banLoading"
+            @click="confirmBan"
+          >
+            {{ banTarget?.deviceStatus ? 'Banear' : 'Desbanear' }}
           </VBtn>
         </VCardActions>
       </VCard>

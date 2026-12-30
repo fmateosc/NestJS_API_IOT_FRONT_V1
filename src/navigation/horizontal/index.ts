@@ -12,6 +12,20 @@ export function getHorizontalNavItems(isRoot: boolean): HorizontalNavItems {
       to: { name: 'devices' },
       icon: { icon: 'tabler-cpu' },
     },
+    {
+      title: 'Tareas',
+      icon: { icon: 'tabler-calendar-time' },
+      children: [
+        {
+          title: 'Registrar Tarea',
+          to: { name: 'tasks' },
+        },
+        {
+          title: 'Calendario',
+          to: { name: 'tasks-calendar' },
+        },
+      ],
+    },
   ]
 
   if (isRoot) {

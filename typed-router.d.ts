@@ -31,6 +31,8 @@ declare module 'vue-router/auto-routes' {
     'register': RouteRecordInfo<'register', '/register', Record<never, never>, Record<never, never>>,
     'second-page': RouteRecordInfo<'second-page', '/second-page', Record<never, never>, Record<never, never>>,
     'settings': RouteRecordInfo<'settings', '/settings', Record<never, never>, Record<never, never>>,
+    'tasks': RouteRecordInfo<'tasks', '/tasks', Record<never, never>, Record<never, never>>,
+    'tasks-calendar': RouteRecordInfo<'tasks-calendar', '/tasks/calendar', Record<never, never>, Record<never, never>>,
     'users': RouteRecordInfo<'users', '/users', Record<never, never>, Record<never, never>>,
   }
 }
