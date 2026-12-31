@@ -26,6 +26,11 @@ export function getHorizontalNavItems(isRoot: boolean): HorizontalNavItems {
         },
       ],
     },
+    {
+      title: 'Mensajes',
+      to: { name: 'messages' },
+      icon: { icon: 'tabler-message-dots' },
+    },
   ]
 
   if (isRoot) {

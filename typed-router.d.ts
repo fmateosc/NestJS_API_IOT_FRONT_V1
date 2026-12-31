@@ -27,6 +27,7 @@ declare module 'vue-router/auto-routes' {
     'general-settings': RouteRecordInfo<'general-settings', '/general-settings', Record<never, never>, Record<never, never>>,
     'login': RouteRecordInfo<'login', '/login', Record<never, never>, Record<never, never>>,
     'logs': RouteRecordInfo<'logs', '/logs', Record<never, never>, Record<never, never>>,
+    'messages': RouteRecordInfo<'messages', '/messages', Record<never, never>, Record<never, never>>,
     'profile': RouteRecordInfo<'profile', '/profile', Record<never, never>, Record<never, never>>,
     'register': RouteRecordInfo<'register', '/register', Record<never, never>, Record<never, never>>,
     'second-page': RouteRecordInfo<'second-page', '/second-page', Record<never, never>, Record<never, never>>,

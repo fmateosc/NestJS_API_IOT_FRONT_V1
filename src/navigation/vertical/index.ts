@@ -27,6 +27,11 @@ export function getVerticalNavItems(isRoot: boolean): VerticalNavItems {
       ],
     },
     {
+      title: 'Mensajes',
+      to: { name: 'messages' },
+      icon: { icon: 'tabler-message-dots' },
+    },
+    {
       title: 'Mi Perfil',
       to: { name: 'profile' },
       icon: { icon: 'tabler-user-circle' },
